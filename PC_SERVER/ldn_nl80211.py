@@ -1573,6 +1573,10 @@ class LdnAccessPoint:
             LOG.warning("Rejected LDN station %s (status=%d)", fmt_mac(src_mac), status)
             return
 
+        self._authorize_station(src_mac, req)
+
+    def _authorize_station(self, src_mac: bytes, req: DecodedAuthFrame) -> None:
+        """Complete authorization after the shared LDN challenge exchange."""
         assert self._nl is not None
         aid = self.stations_by_mac.get(src_mac)
         if aid is None:

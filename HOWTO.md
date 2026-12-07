@@ -94,7 +94,7 @@ Verified common carrier presets:
 | Super Smash Bros. Ultimate | `0x01006A800016E000` | `13.0.3` |
 | Animal Crossing: New Horizons | `0x01006F8002326000` | `2.0.6` |
 
-*(Windows / macOS users: run Ubuntu inside VirtualBox / VMware / UTM with USB passthrough for your USB Wi-Fi dongle, or boot an Ubuntu Live USB.)*
+*(Windows users: run Ubuntu with USB passthrough or boot Ubuntu Live USB. macOS users of this fork can also try the experimental native USB radio path in [MACOS_PORT.md](MACOS_PORT.md); it has not been validated on a real Switch 2.)*
 
 ---
 

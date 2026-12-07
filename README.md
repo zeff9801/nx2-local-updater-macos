@@ -1,10 +1,11 @@
 # NX2 Local Updater AIO (v1.0.1)
 
-> **macOS port status (this fork):** The LCS lobby and firmware delivery services now
-> run through a shared, OS-neutral session; a full synthetic transfer passes on
-> macOS without a VM. **A stock Switch 2 cannot yet connect to this Mac fork.**
-> The native LDN Wi-Fi radio backend, including encrypted data and IP bridging,
-> remains to be implemented and tested with suitable hardware. See
+> **macOS port status (this fork):** An experimental native USB radio backend,
+> CCMP/IPv4 bridge, `utun` tunnel, and Mac launcher are implemented. Synthetic
+> LDN and full localhost content-transfer tests pass without a VM. **No physical
+> Switch 2 connection or update has been verified on macOS.** The Mac's built-in
+> Wi-Fi has no working backend here, and a supported USB adapter is required for
+> the current experimental path. See
 > [MACOS_PORT.md](MACOS_PORT.md) and [UPSTREAM.md](UPSTREAM.md).
 
 **All-In-One release package** unifying all tools to update a **Nintendo Switch 2 offline** (without connecting to Nintendo servers):
@@ -27,6 +28,7 @@
 | Path | Setup Tested | Confirmed Result |
 |---|---|---|
 | **PC Linux Wi-Fi LDN** (`PC_SERVER/serve_ldn_matching.sh`) | Linux mini PC (`RTL8192EU` / `rtl8xxxu`) + Civilization VII (Switch 1 v1.0.0 cartridge) | **Confirmed end-to-end on a brand-new 100% stock Switch 2 (`22.5.0 → 23.0.1`)**, completely offline, **no Switch 1 console needed**, rebooted and verified `23.0.1` in System Settings. |
+| **Native macOS USB LDN** (`PC_SERVER/nx2_macos_server.py`) | Apple Silicon Mac, synthetic adapter and tunnel only | **Software tests pass; no physical Switch 2 or USB radio validation yet.** |
 | **Switch 1 Standalone** (`SWITCH1_SERVER/.../nx2-local-updater.nro`) | Switch 1 sysNAND (Album / Applet Mode, 0 sysmodules, 0 IPS patches) + MK8D carrier | **Confirmed end-to-end on 100% stock Switch 2** (`21.0.1 → 23.0.1` & `22.5.0 → 23.0.1`) offline. |
 | **Switch 2 `kaiHEN` Standalone SD (`[A]`)** (`SWITCH2_INSTALLER/.../nx2-exfat-installer.nro`) | Switch 2 `kaiHEN` (`ns:su`) in **100% offline Airplane Mode** (NO PC, NO Switch 1) | **Validated 100% offline in Airplane Mode** via embedded `127.0.0.1:55556` loopback `nim` server streaming directly from Switch 2 SD (RAM HMAC extraction from Switch 1 `prod.keys` + `nx1_fw/`, or `delivery_info.bin` / `hmac_key.bin`; `~5.04 MB` exFAT-only or full firmware). |
 | **Switch 2 `kaiHEN` LAN / exFAT** (`SWITCH2_INSTALLER/.../nx2-exfat-installer.nro`) | Switch 2 `kaiHEN` (`ns:su`) paired with `nx2-local-updater [X]` or `PC_SERVER/serve_exfat_lan.sh` | Validated offline LAN exFAT delta sync (`~5.04 MB`, `nssuNotifyExFatDriverDownloadedForDebug`) & full `SystemUpdate` streaming (`TCP 55556`). |
@@ -38,6 +40,7 @@
 | Your Hardware | Recommended Folder & Launcher |
 |---|---|
 | **Stock Switch 2 + Linux PC** (compatible USB Wi-Fi dongle, **no Switch 1**) | [`PC_SERVER/serve_ldn_matching.sh`](PC_SERVER/serve_ldn_matching.sh) |
+| **Stock Switch 2 + macOS + compatible USB radio** (experimental; physical update unverified) | [`MACOS_PORT.md`](MACOS_PORT.md) |
 | **Stock Switch 2 + Modded Switch 1** (CFW, any HOS) | [`SWITCH1_SERVER/SD_CARD/switch/nx2-local-updater/`](SWITCH1_SERVER/SD_CARD/switch/nx2-local-updater/) |
 | **Switch 2 on `kaiHEN` only (NO PC, NO Switch 1, Airplane Mode)** | [`SWITCH2_INSTALLER/SD_CARD/switch/nx2-exfat-installer.nro`](SWITCH2_INSTALLER/SD_CARD/switch/nx2-exfat-installer.nro) (`[A]`) |
 | **Switch 2 on `kaiHEN` + PC (Linux / Windows / macOS)** | [`PC_SERVER/serve_exfat_lan.sh`](PC_SERVER/serve_exfat_lan.sh) (or `nx2_pc_server.py`) + [`SWITCH2_INSTALLER/SD_CARD/switch/nx2-exfat-installer.nro`](SWITCH2_INSTALLER/SD_CARD/switch/nx2-exfat-installer.nro) |

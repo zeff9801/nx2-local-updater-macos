@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only inventory for the proposed native macOS USB radio backend.
+"""Read-only inventory for the experimental native macOS USB radio backend.
 
 This does not host LDN or update a console. It reports whether the Mac has
 the built-in radio and whether wifit3 sees an external, raw-frame USB radio.
@@ -59,7 +59,7 @@ def main() -> int:
         usb_id = (f"{radio.vid:04x}:{radio.pid:04x}"
                   if radio.vid is not None and radio.pid is not None else "unknown USB ID")
         print(f"  {radio.description} [{usb_id}] active monitor: {support}")
-    print("Adapter detection is only a prerequisite; the LDN-specific AP and IP bridge remain to be ported.")
+    print("Adapter detection is only a prerequisite; real Switch 2 LDN interoperation is unverified.")
     return 0
 
 

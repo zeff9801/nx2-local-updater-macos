@@ -1,0 +1,2 @@
+-r requirements.txt
+wifit3 @ git+https://github.com/derv82/wifit3.git@8cb6fc0cf068c4bf268af6cd0258d22963350071
