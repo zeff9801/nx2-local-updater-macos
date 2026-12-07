@@ -16,4 +16,3 @@ SWITCH1_SERVER/SD_CARD/switch/nx2-local-updater/firmwares/*
 !SWITCH1_SERVER/SD_CARD/switch/nx2-local-updater/firmwares/README.txt
 SWITCH2_INSTALLER/SD_CARD/switch/nx2-exfat-installer/firmwares/*
 *.bin
-!source/**

@@ -1,5 +1,12 @@
 # NX2 Local Updater AIO (v1.0.1)
 
+> **macOS port status (this fork):** The LCS lobby and firmware delivery services now
+> run through a shared, OS-neutral session; a full synthetic transfer passes on
+> macOS without a VM. **A stock Switch 2 cannot yet connect to this Mac fork.**
+> The native LDN Wi-Fi radio backend, including encrypted data and IP bridging,
+> remains to be implemented and tested with suitable hardware. See
+> [MACOS_PORT.md](MACOS_PORT.md) and [UPSTREAM.md](UPSTREAM.md).
+
 **All-In-One release package** unifying all tools to update a **Nintendo Switch 2 offline** (without connecting to Nintendo servers):
 
 1. **`PC_SERVER/`** — Pure-Python **Linux PC Wi-Fi LDN Server** (update a **100% stock Switch 2** with **NO Switch 1 console needed at runtime**) + **Cross-platform LAN Server** (`Linux` / `Windows` / `macOS`).

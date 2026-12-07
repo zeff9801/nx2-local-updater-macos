@@ -16,7 +16,6 @@ import argparse
 import logging
 import os
 import random
-import signal
 import socket
 import struct
 import subprocess
@@ -26,6 +25,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from host_session import run_nim_server as _run_nim_server, serve_update_session
 from lcs_host import (
     LCS_CTRL_PORT,
     MSG_CLIENT_ASSIGN_ACK,
@@ -74,7 +74,6 @@ from nx2_pc_server import (
     DELIVERY_HEADER_STRUCT,
     DELIVERY_MAGIC_REPLY,
     DELIVERY_MAGIC_REQUEST,
-    DELIVERY_PORT_DEFAULT,
     GET_CONTENT_ARG_STRUCT,
     META_KEY_STRUCT,
     MSG_EXIT,
@@ -84,7 +83,6 @@ from nx2_pc_server import (
     RETAIL_OLD_SYSUP_ID,
     FirmwareCatalog,
     build_delivery_info,
-    handle_nim_client,
     load_firmware_catalog,
 )
 
@@ -247,30 +245,6 @@ def _resolve_nx1_fw(cli_val: str | None) -> Path:
     raise FileNotFoundError(
         f"Switch 1 firmware dir/.zip not found. Place it at {BASE_DIR / 'NX1_FW'} (or NX1_FW.zip) or pass --nx1-fw."
     )
-
-
-def _run_nim_server(
-    bind_ip: str,
-    port: int,
-    catalog: FirmwareCatalog,
-    dry_run: bool,
-    stop_event: threading.Event,
-) -> None:
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.settimeout(0.5)
-    sock.bind((bind_ip, port))
-    sock.listen(4)
-    LOG.info("nim Contents Delivery server listening on %s:%d%s", bind_ip, port, " [dry-run]" if dry_run else "")
-    try:
-        while not stop_event.is_set():
-            try:
-                conn, addr = sock.accept()
-            except TimeoutError:
-                continue
-            handle_nim_client(conn, addr, catalog, dry_run=dry_run)
-    finally:
-        sock.close()
 
 
 def run_self_test(prod_keys_path: Path, nx1_fw_path: Path, fw_dir: Path) -> None:
@@ -507,53 +481,7 @@ def serve_live(args: argparse.Namespace) -> int:
         sniff_diag=args.sniff_diag,
     )
 
-    def _update_adv(accept_join: bool, current_members: int, lobby_state: int) -> None:
-        ap.set_application_data(
-            build_lcs_advertise_data(
-                nickname=args.nickname,
-                session_token=session_token,
-                accept_join=accept_join,
-                current_members=current_members,
-                max_members=8,
-                lobby_state=lobby_state,
-                carrier_title_id=args.carrier_tid,
-                carrier_size=args.carrier_size,
-                carrier_display_version=args.carrier_ver,
-            )
-        )
-
-    stop_event = threading.Event()
-    signal.signal(signal.SIGINT, lambda *_: stop_event.set())
-    signal.signal(signal.SIGTERM, lambda *_: stop_event.set())
-
-    ap.start()
-    try:
-        lcs_srv = LcsHostServer(
-            bind_ip=ap.host_ip,
-            sender_ip=ap.host_ip,
-            delivery_info=delivery_info,
-            host_nickname=args.nickname,
-            port=LCS_CTRL_PORT,
-            auto_start=not args.manual,
-            on_client_joined=lambda _c: _update_adv(True, 2, 0),
-            on_transfer_started=lambda: _update_adv(False, 2, 2),
-            on_client_left=lambda: _update_adv(True, 1, 0),
-        )
-        t_lcs = threading.Thread(target=lcs_srv.serve, kwargs={"once": False, "stop_event": stop_event}, name="lcs-host", daemon=True)
-        t_nim = threading.Thread(target=_run_nim_server, args=(ap.host_ip, DELIVERY_PORT_DEFAULT, catalog, args.dry_run, stop_event), name="nim-dlv", daemon=True)
-        t_lcs.start()
-        t_nim.start()
-
-        LOG.info(
-            "Ready! On Switch 2 HOME: highlight carrier game (0x%016x) -> '+' -> Software Update -> Match Version with Local Users -> Join '%s'. Press Ctrl+C to stop.",
-            args.carrier_tid, args.nickname,
-        )
-        while not stop_event.is_set():
-            stop_event.wait(0.5)
-    finally:
-        LOG.info("Stopping LDN / LCS / nim servers and restoring %s...", iface)
-        stop_event.set()
-        ap.stop()
+    serve_update_session(args, ap, catalog, delivery_info, token=session_token)
     return 0
 
 
