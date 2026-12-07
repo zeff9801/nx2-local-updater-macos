@@ -1,0 +1,121 @@
+[SIZE=6][B]NX2 Local Updater AIO (v1.0.1) — Offline Switch 2 Updater (PC Linux / Switch 1 / kaiHEN SD & LAN)[/B][/SIZE]
+
+[SPOILER="DISCLAIMER & LEGAL NOTICE (READ FIRST)"][B]DISCLAIMER / NO WARRANTY:[/B] This software is provided [B]"AS IS"[/B], without warranty of any kind. Firmware updates and homebrew carry inherent risk: [B]the authors are NOT responsible for any brick, data loss, ban, or hardware damage to your Nintendo Switch or Switch 2.[/B] Use strictly at your own risk.
+
+[B]NO KEYS & NO FIRMWARE INCLUDED:[/B] This package contains [B]ZERO[/B] Nintendo keys ([icode]prod.keys[/icode]), HMAC secrets, passphrases, or firmware files. You must provide your own Switch 1 [icode]prod.keys[/icode], Switch 1 firmware dump (for PC RAM key extraction), and target Switch 2 firmware dump.[/SPOILER]
+
+All-In-One release merging all offline Switch 2 update/exFAT tools into one verified archive:
+[LIST=1]
+[*][B][icode]PC_SERVER/[/icode][/B] — Pure-Python [B]Linux PC Wi-Fi LDN server[/B] (updates a [B]100% stock Switch 2[/B] directly — [B]NO Switch 1 console needed at runtime[/B]) + cross-platform LAN server.
+[*][B][icode]SWITCH1_SERVER/[/icode][/B] — [B]100% standalone Switch 1 homebrew[/B] ([icode]nx2-local-updater.nro[/icode]) — updates a [B]100% stock Switch 2[/B] with [B]zero Atmosphère sysmodules and zero IPS patches[/B], plus built-in LAN server.
+[*][B][icode]SWITCH2_INSTALLER/[/icode][/B] — [B]Switch 2 ([icode]kaiHEN[/icode]) standalone installer[/B] ([icode]nx2-exfat-installer.nro[/icode]) for [B]100% offline SD-card installation ([icode][A][/icode] in Airplane Mode, NO PC / NO Switch 1)[/B] or LAN exFAT / firmware updates ([icode][X][/icode]).
+[*][B][icode]source/[/icode][/B] — Full source code for both NRO homebrews + all Python servers.
+[/LIST]
+
+[SIZE=5][B]Real-World Validations[/B][/SIZE]
+[LIST]
+[*][B]PC Linux Wi-Fi LDN ([icode]PC_SERVER/serve_ldn_matching.sh[/icode]):[/B] Confirmed end-to-end on a [B]brand-new 100% stock Switch 2 (22.5.0 -> 23.0.1)[/B] offline using a Linux mini PC ([icode]RTL8192EU[/icode] / [icode]rtl8xxxu[/icode]) + Switch 1 Civilization VII v1.0.0 cartridge — [B]no Switch 1 console needed[/B], rebooted and confirmed 23.0.1 in System Settings.
+[*][B]Switch 1 Standalone ([icode]nx2-local-updater.nro[/icode]):[/B] Confirmed end-to-end offline on 100% stock Switch 2 ([B]21.0.1 -> 23.0.1[/B] & [B]22.5.0 -> 23.0.1[/B], zero sysmodules, zero IPS patches).
+[*][B]Switch 2 [icode]kaiHEN[/icode] Standalone SD Loopback ([icode]nx2-exfat-installer.nro [A][/icode]):[/B] [B]Validated 100% offline in Airplane Mode[/B] via embedded [icode]127.0.0.1:55556[/icode] loopback [icode]nim[/icode] streaming directly from Switch 2 SD with on-device RAM key extraction ([icode]prod.keys[/icode] + [icode]nx1_fw/[/icode], zero PC, zero Switch 1, zero Wi-Fi).
+[*][B]Switch 2 [icode]kaiHEN[/icode] LAN / exFAT ([icode]nx2-exfat-installer.nro [X][/icode]):[/B] Validated offline exFAT delta sync (~5.04 MB) & full LAN transfers against both [icode]nx2-local-updater [X][/icode] and [icode]serve_exfat_lan.sh[/icode].
+[/LIST]
+
+[HR][/HR]
+
+[SIZE=5][B]1. Air-Gap Safety & User-Supplied Files[/B][/SIZE]
+[LIST=1]
+[*]Before turning [B]Airplane Mode OFF[/B] on Switch 2: open [B]System Settings -> Internet -> Internet Settings[/B] and [B]clear ALL saved Wi-Fi networks[/B] so the Switch 2 stays 100% air-gapped.
+[*]If Switch 2 previously aborted/started a system update (causing error [icode]2211-0525[/icode]), boot Switch 2 into [B]Maintenance Mode[/B] (hold [B]Vol+ & Vol-[/B] + Power), then simply power off without resetting anything.
+[*]User-supplied files:
+   [LIST]
+   [*][B]Target Switch 2 firmware folder[/B] (e.g. [icode]NX2_23_0_1/[/icode] with [icode].cnmt[/icode] + [icode].cnmt.nca[/icode] + [icode].nca[/icode]).
+   [*][B]Switch 1 [icode]prod.keys[/icode][/B] (on HOS 20.0.0+, dump with [B]Lockpick_RCM_PRO[/B] / [B]1.9.20+[/B] for key gen 13-16).
+   [*][B]Switch 1 firmware dump[/B] (17.0.0 - 23.5.0, folder or [icode].zip[/icode], needed only for [icode]PC_SERVER[/icode]).
+   [/LIST]
+[/LIST]
+
+[HR][/HR]
+
+[SIZE=5][B]2. Method 1 — Linux PC Wi-Fi LDN Server (Stock Switch 2, NO Switch 1 Needed)[/B][/SIZE]
+
+[B]Requirements:[/B] Linux PC (native Linux, Ubuntu Live USB, or Linux VM with USB Wi-Fi passthrough), Python 3.10+ with [icode]cryptography[/icode] ([icode]pip install -r PC_SERVER/requirements.txt[/icode] or [icode]sudo apt install python3-cryptography iw iproute2[/icode]), and a USB Wi-Fi dongle supporting [icode]AP[/icode] + passive [icode]monitor[/icode] + [icode]CONTROL_PORT_OVER_NL80211[/icode] (tested working: [B]TP-Link TL-WN823N v2/v3 [icode]RTL8192EU[/icode] / [icode]rtl8xxxu[/icode][/B]; avoid internal Intel [icode]iwlwifi[/icode]).
+
+[B]Setup ([icode]PC_SERVER/[/icode]):[/B] Place [icode]prod.keys[/icode], [icode]NX1_FW/[/icode] (or [icode].zip[/icode]), and [icode]firmwares/NX2_23_0_1/[/icode] inside [icode]PC_SERVER/[/icode] for auto-detection.
+
+[CODE]cd PC_SERVER
+# 1. Check Wi-Fi adapters
+./serve_ldn_matching.sh --list-ifaces
+
+# 2. Launch LDN server (default carrier: MK8D 0x0100152000022000 3.0.4)
+./serve_ldn_matching.sh
+
+# Optional: custom carrier game (e.g. Super Mario Odyssey)
+./serve_ldn_matching.sh --carrier-tid 0x0100000000010000 --carrier-ver 1.3.0
+
+# Optional: safe non-destructive dry-run on an already-updated Switch 2 (0 NAND writes)
+./serve_ldn_matching.sh --sniff-diag --dry-run --version 0x5c01753d[/CODE]
+
+[B]On Switch 2 HOME Menu:[/B] Highlight your carrier game -> press [B]+[/B] -> [B]Software Update[/B] -> [B]Match Version with Local Users[/B] -> [B]Join [icode]PCUpdater[/icode][/B] -> Confirm popup. Wait ~65-70 s for Phase 1 (progress bar at 0%) then ~4-6 min for Phase 2 until Switch 2 reboots updated.
+
+[HR][/HR]
+
+[SIZE=5][B]3. Method 2 — Switch 1 Standalone Server (Stock Switch 2, NO PC Needed)[/B][/SIZE]
+
+Copy [icode]SWITCH1_SERVER/SD_CARD/switch/nx2-local-updater/[/icode] onto your Switch 1 microSD card and add:
+[CODE]sdmc:/switch/nx2-local-updater/
+  nx2-local-updater.nro
+  prod.keys                 (your Switch 1 prod.keys)
+  config.ini                (optional, see config.ini.example)
+  firmwares/
+    NX2_23_0_1/             (Switch 2 firmware folder)[/CODE]
+
+[B]IMPORTANT: Launch Homebrew Menu from ALBUM (Applet Mode), NOT Title Override (R + Game)![/B] (Title Override causes Switch 1 [icode]ldn[/icode] error [icode]0xc2cb[/icode]; Applet Mode skips the NACP check natively.)
+
+[LIST=1]
+[*]On Switch 1: [B]Album -> Homebrew Menu -> NX2 Local Updater[/B]. Wait for [icode]SHA-256 OK![/icode] and press [B][A][/B] ([I]Stock Switch 2 Update[/I]).
+[*]On Switch 2: Highlight carrier game -> [B]+[/B] -> [B]Software Update[/B] -> [B]Match Version with Local Users[/B] -> [B]Join [icode]NX2Updater[/icode][/B].
+[*]Wait until Switch 1 shows [icode]lcs: Lobby ready! Press [A] to trigger Switch 2 update[/icode] and press [B][A][/B] on Switch 1. Confirm the popup on Switch 2 and wait until reboot.
+[/LIST]
+
+[HR][/HR]
+
+[SIZE=5][B]4. Method 3 — Switch 2 [icode]kaiHEN[/icode] Offline exFAT Activation / Firmware Update[/B][/SIZE]
+Copy [icode]SWITCH2_INSTALLER/SD_CARD/switch/nx2-exfat-installer.nro[/icode] to [icode]sdmc:/switch/nx2-exfat-installer/nx2-exfat-installer.nro[/icode] (or [icode]sdmc:/switch/nx2-exfat-installer.nro[/icode]) on Switch 2.
+
+[B]Option A — 100% Standalone SD Card Mode ([B][A][/B], Airplane Mode, NO PC / NO Switch 1)[/B]
+[LIST=1]
+[*]Place your Switch 2 firmware (or [icode]SystemUpdate[/icode] + [icode]BootImagePackageExFat[/icode] files, ~5.04 MB) along with your Switch 1 [icode]prod.keys[/icode] + unpacked Switch 1 firmware ([icode]nx1_fw/[/icode]) on Switch 2's SD card:
+[CODE]sdmc:/switch/nx2-exfat-installer/
+  nx2-exfat-installer.nro
+  prod.keys                  (your Switch 1 Lockpick_RCM / Lockpick_RCM_PRO keys)
+  nx1_fw/                    (unpacked Switch 1 firmware 16.0.0-23.5.0, for RAM HMAC extraction)
+  firmwares/NX2_23_0_1/      (or exfat/)[/CODE]
+[I](Alternatively, instead of [icode]prod.keys[/icode] + [icode]nx1_fw/[/icode], you can provide [icode]delivery_info.bin[/icode] or [icode]hmac_key.bin[/icode]/[icode]hmac_key.txt[/icode].)[/I]
+[*]Launch [icode]nx2-exfat-installer.nro[/icode] on Switch 2 ([icode]kaiHEN[/icode]) — works even in [B]Airplane Mode[/B]: press [B][A][/B] ([I]Install exFAT / Firmware from SD[/I]).
+[*]Once [icode]Transfer OK![/icode] appears, press [B][A][/B] to apply and reboot Switch 2.
+[/LIST]
+
+[B]Option B / C — LAN Mode ([B][X][/B] with PC Server or Switch 1 Server)[/B]
+[LIST=1]
+[*]Connect Switch 2 ([icode]kaiHEN[/icode]) and your server to an isolated local Wi-Fi LAN (no Nintendo servers).
+[*]Start [B]either[/B] server:
+   [LIST]
+   [*][B]PC Server:[/B] allow UDP/TCP 55555 & TCP 55556 in firewall, then run [icode]./serve_exfat_lan.sh[/icode] (exFAT ~5.04 MB) or [icode]./serve_exfat_lan.sh --full[/icode] (or [icode]python3 nx2_pc_server.py ...[/icode] on Windows/macOS).
+   [*][B]Switch 1 Server:[/B] launch [icode]nx2-local-updater.nro[/icode] and press [B][X][/B].
+   [/LIST]
+[*]On Switch 2 ([icode]kaiHEN[/icode]): launch [icode]nx2-exfat-installer.nro[/icode], press [B][X][/B] ([I]Install exFAT via LAN[/I]), and once [icode]Transfer OK![/icode] appears press [B][A][/B] to apply, then reboot with your exFAT microSD card inserted.
+[/LIST]
+
+[HR][/HR]
+
+[SIZE=5][B]5. Quick Troubleshooting[/B][/SIZE]
+[SPOILER="Click for common error codes & fixes"]
+[LIST]
+[*][B][icode]0xc2cb[/icode] on Switch 1:[/B] Launched via Title Override. Launch from [B]Album (Applet Mode)[/B] instead.
+[*][B][icode]No compatible Wi-Fi adapter[/icode] / [icode]iwlwifi[/icode]:[/B] Use a compatible USB Wi-Fi dongle ([icode]rtl8xxxu[/icode], [icode]mt76[/icode], [icode]ath9k_htc[/icode]).
+[*][B][icode]2211-0033[/icode] on Switch 2 (PC server):[/B] LDN Auth/Challenge mismatch. Verify [icode]prod.keys[/icode] matches [icode]NX1_FW[/icode].
+[*][B]Switch 2 hangs after [icode]LDN Station AUTHORIZED[/icode] (PC server):[/B] Retry with [icode]--mode ap-tap[/icode] and check firewall allows TCP 55555:55556 on [icode]169.254.0.0/16[/icode].
+[*][B][icode]2211-0525[/icode] ~1 s after Switch 2 popup (no [icode]nim[/icode] transfer):[/B] Either Switch 2 already has the same version+exFAT, or a stuck update task is saved -> boot Switch 2 into [B]Maintenance Mode[/B] and power off without resetting.
+[*][B][icode]Missing key_area_key_*[/icode]:[/B] Re-dump [icode]prod.keys[/icode] with [B]Lockpick_RCM_PRO[/B] / [B]1.9.20+[/B] for HOS 20.0.0+.
+[/LIST]
+[/SPOILER]

@@ -1,0 +1,8 @@
+carrier_title_id=0x0100152000022000
+carrier_version=0x40000
+carrier_display_version=4.0.1
+nickname=NX2Updater
+#fw_dir=firmwares/NX2_23_0_1
+variation_id=12
+group_id=8
+auto_start=0
